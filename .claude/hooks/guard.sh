@@ -2,7 +2,7 @@
 # PreToolUse フック。CLAUDE.md §1（承認が要る操作）と §5-3（禁止事項）のうち、機械的に判定できるものを止める。
 # exit 2 で止めると、理由（stderr）が Claude に返る。
 # このフックは速度制限であって壁ではない。
-# 最後の守りは GitHub の ruleset（main への直接 push・強制 push・CI 失敗の PR のマージを止める。CLAUDE.md §5-1）。
+# 最後の守りは、ruleset ありなら GitHub の ruleset、ruleset なしならマージ前の `gh pr checks` の確認（CLAUDE.md §5-1）。
 set -euo pipefail
 
 input=$(cat)
@@ -54,6 +54,11 @@ if [[ "$tool" == "Bash" ]]; then
       block "wrangler で Cloudflare へ直接反映しない。デプロイは Workers Builds が行う（§5-2）"
     fi
     [[ "$cmd" =~ wrangler[[:space:]]+secret ]] && block "シークレットの設定・変更は承認が要る（§1）"
+  fi
+
+  # GitHub の設定を変えるスクリプト。調べるだけ（--dry-run）は許す
+  if [[ "$cmd" =~ (template:github|setup-github\.mjs) ]] && ! [[ "$cmd" =~ --dry-run ]]; then
+    block "GitHub の設定の変更は、ユーザーが pnpm template:github で行う。調べるだけなら --dry-run を付ける（§1・§5-1）"
   fi
 fi
 

@@ -2,7 +2,8 @@ name: ci
 
 # main への PR ごとに、型・lint・整形・ビルド・アクセシビリティを検査する。
 # どの PR でも必ず実行し、skipped にしない（skipped の必須チェックは成功扱いになり、偽のゲートになるため）。
-# このジョブ（check）は、GitHub の ruleset でマージの必須条件にする（README「はじめて動かす」）。
+# このジョブ（check）は、ruleset（.github/rulesets/main.json）でマージの必須条件にする。
+# ruleset なしのリポジトリでは、失敗してもマージは止まらない。マージ前に gh pr checks で確かめる（CLAUDE.md §5-1）。
 # デプロイはここでは行わない。Cloudflare Workers Builds が push を受けて行う。
 
 on:

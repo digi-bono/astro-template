@@ -23,7 +23,7 @@ Astro で静的に生成し、Cloudflare Workers で配信する。
 - 実在のアドレスへのメールの送信
 - パッケージの追加・削除・更新（`pnpm add/remove/update`）
 - ファイルの削除と、破壊的な git 操作（`reset --hard`・`clean`・`branch -D`・`rebase`・強制 push）
-- ハーネスの変更：本ファイル、`.claude/`、`.github/workflows/`、`.husky/`、`.mcp.json`、lint と整形の設定
+- ハーネスの変更：本ファイル、`.claude/`、`.github/workflows/`、`.github/rulesets/`、`.husky/`、`.mcp.json`、`scripts/`、lint と整形の設定
 
 `.claude/hooks/guard.sh` と `.claude/settings.json` が、このうち機械的に判定できる操作を止めるか、承認を求める。止められたら、迂回せずにユーザーへ報告する。
 
@@ -97,8 +97,11 @@ Astro で静的に生成し、Cloudflare Workers で配信する。
 - main へ直接プッシュしない。main は PR 経由でだけ更新する。
 - `docs/*` にサイトのコードを混ぜない。CI の `docs-guard` が混入を止める。
 - `content/` の原稿は、マージした時点で本番の文章になる。このため `feature/*` で扱い、ユーザーがマージする。
-- GitHub の ruleset（ブランチ保護）が、main への直接の push・強制 push・CI（`check`・`docs-guard`）が失敗した PR のマージを止める。
-  - それでも、マージしてよいと報告する前に、`gh pr checks` で全件の成功を確かめる。
+- main の守りは、リポジトリによって2つの場合がある。どちらの場合かは `docs/status.md` の「main の守り」に書いてある。
+  - **ruleset あり**（公開リポジトリか、有料のプラン）：GitHub の ruleset（`.github/rulesets/main.json`）が、main への直接の push・強制 push・CI（`check`・`docs-guard`）が失敗した PR のマージを止める。
+  - **ruleset なし**（非公開リポジトリで、無料のプラン）：GitHub は何も止めない。`guard.sh` と、次の確認だけが守りになる。
+- どちらの場合も、マージしてよいと報告する前に、`gh pr checks` で全件の成功を確かめる。ruleset なしの場合は、これが最後の守りになる。
+- ruleset とリポジトリの設定は、ユーザーが `pnpm template:github` で入れる（§1）。Claude は実行しない。
 
 ### 5-2. デプロイ
 
@@ -130,6 +133,7 @@ Astro で静的に生成し、Cloudflare Workers で配信する。
 | `pnpm test:a11y`      | ビルド済みの全ページを axe で検査（先に `pnpm build`）                   |
 | `pnpm cf-typegen`     | `wrangler.jsonc` から型（`worker-configuration.d.ts`）を作り直す         |
 | `pnpm template:check` | テンプレートの置き換え漏れを調べる（CI でも実行する）                    |
+| `pnpm template:github --dry-run` | GitHub の設定（ruleset・ブランチの自動削除）が入っているかを調べる。GitHub は変えない。`--dry-run` を付けない実行は、ユーザーがする（§1） |
 
 ## 7. スキル
 
