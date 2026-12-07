@@ -31,7 +31,7 @@ description: サイトのページを1枚作る手順。docs/process.md フェ�
 1. `pnpm check` を実行する。エラー 0 件を確かめる。
 2. `pnpm build && pnpm test:a11y` を実行する。全件成功を確かめる。
 3. スキル `visual-check` で、スマホと PC の画面を撮る。
-4. キーボード（Tab・Shift+Tab・Enter）だけで、ページのすべてのリンクとボタンを使えることを確かめる。
+4. スキル `a11y-check` で、自動の検査では分からない項目を確かめる。
 
 ## PR を作る
 
@@ -41,6 +41,7 @@ description: サイトのページを1枚作る手順。docs/process.md フェ�
    - 実装メモをどう表したか
    - 残した TODO
    - スマホと PC の画面（撮った画像のパス）
+   - `a11y-check` の報告の表
    - `pnpm check` と `pnpm test:a11y` の結果
 3. `docs/status.md` のページの表を「承認待ち」にする。
 4. マージはユーザーがする（CLAUDE.md §5-1）。
