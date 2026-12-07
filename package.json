@@ -17,7 +17,8 @@
     "cf-typegen": "wrangler types",
     "prepare": "husky",
     "template:init": "node scripts/template-init.mjs",
-    "template:check": "node scripts/template-init.mjs --check"
+    "template:check": "node scripts/template-init.mjs --check",
+    "template:github": "node scripts/setup-github.mjs"
   },
   "dependencies": {
     "@astrojs/cloudflare": "^14.4.9",

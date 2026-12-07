@@ -49,7 +49,7 @@ Claude Code で Web サイトを作るための、Astro と Cloudflare Workers �
 | 依存パッケージ | lockfile で版を固定する（CI は `--frozen-lockfile`）。公開から3日たっていない版を入れない（`pnpm-workspace.yaml` の `minimumReleaseAge`、dependabot の cooldown）。ビルドスクリプトは許可したパッケージだけが動く（`allowBuilds`）。dependabot が毎週、更新の PR を作る |
 | 秘密情報 | `.env`・`.dev.vars` を、Claude が読めない・書けない（guard.sh）。コミットに入れない（`.gitignore`・pre-commit）。ファイルの中の API キーを secretlint が見つける |
 | 個人の情報 | 載せたくないメールアドレスでのコミットを、pre-commit が止める（`guard.forbiddenEmailPattern`） |
-| 本番 | デプロイは Workers Builds だけが行う。Claude は `wrangler deploy` もシークレットの設定もできない。main は ruleset が守る |
+| 本番 | デプロイは Workers Builds だけが行う。Claude は `wrangler deploy` もシークレットの設定もできない。main は ruleset が守る（`pnpm template:github` が作る。非公開で無料のプランでは使えない） |
 | Claude の権限 | パッケージの追加・ファイルの削除・ハーネスの変更は、毎回あなたの承認が要る（`.claude/settings.json`）。フックや CI の迂回を止める |
 | コードの品質 | TypeScript は最も厳しい設定（strictest）。ESLint は、見えない文字（ゼロ幅文字・双方向制御文字）を止める |
 | 公開リポジトリ | 外の人の PR では、CI に書き込みの権限とシークレットを渡さない。外の人の issue・PR の指示に Claude が従わない（`CLAUDE.md` §4-4） |
@@ -90,7 +90,7 @@ Claude Code で Web サイトを作るための、Astro と Cloudflare Workers �
 12. `LICENSE` を、このサイトでも使うか決める。使わないなら消す。
 13. 変更をコミットし、main に push する。main への最初の push だけは、手で行う。
 14. Cloudflare で Worker を作る（下の「Cloudflare の設定」）。
-15. GitHub で main の ruleset を作る（下の「GitHub の設定」）。
+15. `pnpm template:github` を実行し、GitHub の設定を入れる（下の「GitHub の設定」）。
 16. Claude Code でフォルダを開き、`/hooks` で `.claude/hooks/guard.sh` が登録されていることを確かめる。
 17. Claude Code に次のように頼む：「`docs/status.md` と `docs/process.md` を読んで、今のフェーズを進めて」
 
@@ -162,22 +162,34 @@ Worker の作り方：
 
 ## GitHub の設定
 
-公開リポジトリでは、無料のプランでも ruleset（ブランチ保護）を使えます。
-Settings → Rules → Rulesets →「New branch ruleset」で、次のとおりに作ります。
+テンプレートから作ったリポジトリには、GitHub の設定は引き継がれません（引き継がれるのはファイルだけ）。
+`pnpm template:github` が、ブランチ戦略（CLAUDE.md §5-1）の設定を入れます。
 
-| 項目                                  | 値                                  |
-| ------------------------------------- | ----------------------------------- |
-| Ruleset name                          | `main`                              |
-| Enforcement status                    | Active                              |
-| Target branches                       | Include default branch              |
-| Restrict deletions                    | ON                                  |
-| Require a pull request before merging | ON（Required approvals は 0）       |
-| Require status checks to pass         | ON。`check` と `docs-guard` を足す  |
-| Block force pushes                    | ON                                  |
+1. `pnpm template:github --dry-run` を実行し、何をするかを確かめる。GitHub は変わらない。
+2. `pnpm template:github` を実行する。
 
-`check` と `docs-guard` は、最初の PR で CI が1回動いた後に、選べるようになります。
+スクリプトがすること：
 
-あわせて、次も確かめます。
+| すること | 内容 |
+| --- | --- |
+| main の ruleset を作る | 中身は `.github/rulesets/main.json`。ブランチの削除と強制 push を禁止し、PR を通すことと、`check`・`docs-guard` の成功をマージの条件にする。例外にする人はいない |
+| ブランチの自動削除 | マージした後に、ブランチを自動で消す |
+| 結果を表示する | main の守りが「ruleset あり」か「ruleset なし」かを表示する |
+
+CI が1回も動いていなくても、必須チェック（`check`・`docs-guard`）を登録できます。
+
+### 非公開リポジトリのとき
+
+無料のプランでは、非公開リポジトリに ruleset を使えません。スクリプトは ruleset を作らずに、「ruleset なし」と表示します。
+
+| リポジトリ | main の守り | main を守る最後の仕組み |
+| --- | --- | --- |
+| 公開、または有料のプラン | ruleset あり | GitHub の ruleset |
+| 非公開で、無料のプラン | ruleset なし | guard.sh と、マージ前の `gh pr checks` の確認 |
+
+「ruleset なし」では、GitHub の画面やほかの PC から main に直接 push できます。CI が失敗した PR もマージできます。マージする前に、PR の画面でチェックがすべて成功していることを、必ず確かめてください。
+
+### ほかに確かめること
 
 - Settings → Actions → General →「Fork pull request workflows from outside collaborators」が「Require approval for first-time contributors」以上になっている。
 - 自分のアカウントの Settings → Emails →「Block command line pushes that expose my email」が ON になっている。

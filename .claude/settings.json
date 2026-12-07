@@ -55,7 +55,8 @@
       "Bash(curl -s http://localhost:*)",
       "Bash(pnpm preview)",
       "Bash(pnpm template:check)",
-      "Bash(git config --get:*)"
+      "Bash(git config --get:*)",
+      "Bash(pnpm template:github --dry-run)"
     ],
     "ask": [
       "Bash(rm:*)",
@@ -69,7 +70,9 @@
       "Edit(/.prettierignore)",
       "Edit(/.lintstagedrc.json)",
       "Edit(/.secretlintrc.json)",
-      "Edit(/.mcp.json)"
+      "Edit(/.mcp.json)",
+      "Edit(/.github/rulesets/**)",
+      "Edit(/scripts/**)"
     ],
     "deny": [
       "Bash(pnpm add:*)",

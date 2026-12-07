@@ -7,7 +7,8 @@ name: docs-guard
 #   混ざらないことをここで保証する。ハーネスの変更は feature/* で行い、ユーザーがマージする（CLAUDE.md §1）。
 # - それ以外のブランチの PR：検査せずに成功させる。
 # どの PR でも必ず実行し、skipped にしない（skipped の必須チェックは成功扱いになり、偽のゲートになるため）。
-# このジョブ（docs-guard）は、GitHub の ruleset でマージの必須条件にする（README「はじめて動かす」）。
+# このジョブ（docs-guard）は、ruleset（.github/rulesets/main.json）でマージの必須条件にする。
+# ruleset なしのリポジトリでは、失敗してもマージは止まらない。マージ前に gh pr checks で確かめる（CLAUDE.md §5-1）。
 # ルールの正本は CLAUDE.md §5。
 
 on:

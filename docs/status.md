@@ -8,6 +8,15 @@ Claude は作業の前にこのファイルを読み、作業の後に更新し�
 
 **フェーズ0：準備**
 
+## main の守り
+
+**未確認**
+
+フェーズ0で `pnpm template:github --dry-run` の結果を書く（CLAUDE.md §5-1）。使う言葉は次の2つだけ。
+
+- ruleset あり：GitHub の ruleset が main を守る
+- ruleset なし：GitHub は main を守らない。guard.sh と、マージ前の `gh pr checks` で守る
+
 ## フェーズの記録
 
 | フェーズ | 状態   | 終えた日 | 成果物・メモ |

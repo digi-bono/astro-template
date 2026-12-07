@@ -42,10 +42,13 @@ Claude は作業のたびに `docs/status.md` で今のフェーズを確かめ�
 1. `pnpm template:check` を実行し、置き換え漏れが無いことを確かめる。
 2. `pnpm check`、`pnpm build`、`pnpm test:a11y` を実行し、全件成功を確かめる。
 3. `git config user.email` が、公開してよいアドレスかをユーザーに確かめる。
-4. `gh api repos/{owner}/{repo}/rulesets` で、main の ruleset があることを確かめる。
-5. 結果を `docs/status.md` に書く。
+4. `pnpm template:github --dry-run` を実行し、main の守りがどちらの場合かを確かめる（CLAUDE.md §5-1）。
+   - 「ruleset あり」：そのまま進む。
+   - 「ruleset なし」：非公開リポジトリで無料のプランなので、GitHub は main を守らない。そのことをユーザーに伝え、続けてよいか聞く。
+   - 「未確定」か「足りない」：ユーザーが `pnpm template:github` をまだ実行していない。実行を頼む。
+5. 結果を `docs/status.md` に書く。「main の守り」には、手順4の結果を書く。
 
-**終わりの条件**：上の検査が全件成功し、main への push で本番の URL にサイトが出る。
+**終わりの条件**：上の検査が全件成功し、main への push で本番の URL にサイトが出る。`docs/status.md` の「main の守り」が「ruleset あり」か「ruleset なし」になっている。
 
 ---
 
