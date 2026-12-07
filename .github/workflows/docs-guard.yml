@@ -1,0 +1,51 @@
+name: docs-guard
+
+# main への PR を検査する。
+# - docs/* ブランチの PR：変更が docs/・ルートの *.md（CLAUDE.md を除く）だけかを確かめる。
+#   content/（原稿）はそのままページになり本番の文章を変えるので、docs/* に入れない。
+#   docs/* の PR は Claude がマージできるため、サイトのコードとハーネス（CLAUDE.md・.claude/）が
+#   混ざらないことをここで保証する。ハーネスの変更は feature/* で行い、ユーザーがマージする（CLAUDE.md §1）。
+# - それ以外のブランチの PR：検査せずに成功させる。
+# どの PR でも必ず実行し、skipped にしない（skipped の必須チェックは成功扱いになり、偽のゲートになるため）。
+# このジョブ（docs-guard）は、GitHub の ruleset でマージの必須条件にする（README「はじめて動かす」）。
+# ルールの正本は CLAUDE.md §5。
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  docs-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Check changed files of docs/* PR
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [[ "${HEAD_REF}" != docs/* ]]; then
+            echo "Not a docs/* branch (${HEAD_REF}). Nothing to check."
+            exit 0
+          fi
+          bad=0
+          while IFS= read -r f; do
+            [[ -z "$f" ]] && continue
+            case "$f" in
+              docs/*) ;;
+              CLAUDE.md) echo "::error file=$f::docs/* PR must not change $f (harness)"; bad=1 ;;
+              *.md) [[ "$f" == */* ]] && { echo "::error file=$f::docs/* PR must not change $f"; bad=1; } ;;
+              *) echo "::error file=$f::docs/* PR must not change $f"; bad=1 ;;
+            esac
+          done < <(git diff --name-only "${BASE_SHA}...${HEAD_SHA}")
+          if [[ "$bad" -ne 0 ]]; then
+            echo "docs/* PR に docs 以外の変更が含まれています。feature/* ブランチに分けてください（CLAUDE.md §5）。"
+            exit 1
+          fi
+          echo "OK: docs/* PR contains only docs changes."

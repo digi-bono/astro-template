@@ -1,0 +1,16 @@
+dist/
+.astro/
+.wrangler/
+pnpm-lock.yaml
+worker-configuration.d.ts
+playwright-report/
+test-results/
+# 原稿・指示書は書き手の改行や表をそのまま残す
+content/
+docs/
+src/content/
+src/data/
+*.md
+
+# Playwright MCP の記録（画面の確認で作られる）
+.playwright-mcp/

@@ -1,0 +1,6 @@
+# ビルドスクリプトの実行を許可するパッケージ（pnpm は既定で拒否する）
+# - esbuild：Astro（Vite）のバンドラー本体
+# - workerd：Cloudflare Workers のローカル実行環境（wrangler dev が使う）
+allowBuilds:
+  esbuild: true
+  workerd: true

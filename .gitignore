@@ -1,0 +1,25 @@
+.DS_Store
+.vscode/
+node_modules/
+dist/
+.astro/
+.wrangler/
+playwright-report/
+test-results/
+
+# 秘密情報。見本（*.example）だけをコミットする
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+
+settings.json
+!.claude/settings.json
+
+# Playwright MCP の記録（画面の確認で作られる）
+.playwright-mcp/
+
+# Claude Code の、その PC だけの設定
+.claude/settings.local.json

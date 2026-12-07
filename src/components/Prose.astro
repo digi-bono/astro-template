@@ -1,0 +1,33 @@
+---
+/** 原稿の本文の列。読みやすい行の長さにそろえる（docs/design.md 4章） */
+---
+
+<div class="prose">
+  <slot />
+</div>
+
+<style>
+  .prose {
+    max-width: var(--prose-width);
+    margin-inline: auto;
+    padding: var(--space-6) var(--space-4);
+  }
+
+  .prose :global(h1) {
+    font-size: var(--font-size-h1);
+    line-height: 1.4;
+    margin-block: 0 var(--space-6);
+  }
+
+  .prose :global(h2) {
+    font-size: var(--font-size-h2);
+    line-height: 1.4;
+    margin-block: var(--space-8) var(--space-4);
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin-block: 0 var(--space-4);
+  }
+</style>

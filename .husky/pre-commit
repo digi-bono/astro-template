@@ -1,0 +1,34 @@
+# コミット前の検査。失敗したら --no-verify で迂回せず、原因を直す（CLAUDE.md §5-3）
+
+# 1. コミットに載せたくないメールアドレス（例：会社のアドレス）で、コミットしない
+#    止める型は、リポジトリごとに .git/config に入れる（コミットされないので、型そのものも公開されない）
+#    例：git config guard.forbiddenEmailPattern '@example\.co\.jp$'
+pattern=$(git config --get guard.forbiddenEmailPattern || true)
+if [ -n "$pattern" ]; then
+  for ident in GIT_AUTHOR_IDENT GIT_COMMITTER_IDENT; do
+    email=$(git var "$ident" | sed -E 's/.*<([^>]*)>.*/\1/')
+    if printf '%s\n' "$email" | grep -Eq "$pattern"; then
+      echo "✖ このメールアドレスではコミットしません（guard.forbiddenEmailPattern）: $email"
+      echo "  → git config user.email <公開してよいアドレス> を設定してください。"
+      exit 1
+    fi
+  done
+fi
+
+# 2. 秘密情報のファイル（.env*・.dev.vars*）を誤ってコミットしない。見本（*.example）だけは許す
+forbidden=$(git diff --cached --name-only --diff-filter=ACMR | grep -E '(^|/)(\.env|\.dev\.vars)($|\.|_)' | grep -Ev '\.example$' || true)
+if [ -n "$forbidden" ]; then
+  echo "✖ 秘密情報のファイルがステージされています:"
+  echo "$forbidden"
+  echo "  → 'git rm --cached <file>' でステージから外し、.gitignore を確かめてください。"
+  exit 1
+fi
+
+# 3. 変更したファイルの整形と lint
+pnpm exec lint-staged
+
+# 4. 秘密情報（API キー・トークン）がファイルの中に無いか
+staged_files=$(git diff --cached --name-only --diff-filter=ACMR)
+if [ -n "$staged_files" ]; then
+  echo "$staged_files" | xargs pnpm exec secretlint --secretlintignore .gitignore
+fi

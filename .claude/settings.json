@@ -1,0 +1,87 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit|Read",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.sh\""
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(ls:*)",
+      "Bash(cat:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(grep:*)",
+      "Bash(rg:*)",
+      "Bash(find:*)",
+      "Bash(jq:*)",
+      "Bash(diff:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)",
+      "Bash(git show:*)",
+      "Bash(git branch:*)",
+      "Bash(git switch:*)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git fetch:*)",
+      "Bash(git push origin feature/*)",
+      "Bash(git push origin docs/*)",
+      "Bash(pnpm dev:*)",
+      "Bash(pnpm build)",
+      "Bash(pnpm check)",
+      "Bash(pnpm format)",
+      "Bash(pnpm test:a11y:*)",
+      "Bash(pnpm cf-typegen)",
+      "Bash(pnpm exec astro check:*)",
+      "Bash(pnpm exec astro sync)",
+      "Bash(pnpm exec eslint:*)",
+      "Bash(pnpm exec prettier:*)",
+      "Bash(pnpm exec playwright test:*)",
+      "Bash(pnpm exec wrangler deploy --dry-run:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh run list:*)",
+      "Bash(curl -s http://localhost:*)",
+      "Bash(pnpm preview)",
+      "Bash(pnpm template:check)",
+      "Bash(git config --get:*)"
+    ],
+    "ask": [
+      "Bash(rm:*)",
+      "Bash(git rm:*)",
+      "Edit(/CLAUDE.md)",
+      "Edit(/.claude/**)",
+      "Edit(/.github/workflows/**)",
+      "Edit(/.husky/**)",
+      "Edit(/eslint.config.mjs)",
+      "Edit(/.prettierrc.json)",
+      "Edit(/.prettierignore)",
+      "Edit(/.lintstagedrc.json)",
+      "Edit(/.secretlintrc.json)",
+      "Edit(/.mcp.json)"
+    ],
+    "deny": [
+      "Bash(pnpm add:*)",
+      "Bash(pnpm remove:*)",
+      "Bash(pnpm update:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(git clean:*)",
+      "Bash(git branch -D:*)",
+      "Bash(git rebase:*)",
+      "Read(./.env)",
+      "Read(./.dev.vars)"
+    ]
+  },
+  "enabledMcpjsonServers": ["playwright"]
+}

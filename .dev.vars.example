@@ -1,0 +1,4 @@
+# Worker が実行時に読むシークレットのローカル用。.dev.vars にコピーして値を入れる
+# 本番の値はダッシュボードか `wrangler secret put <名前>` で設定する（ユーザーが行う。CLAUDE.md §1）
+# .dev.vars はコミットしない（.gitignore と pre-commit が止める）
+# 例：TURNSTILE_SECRET_KEY=

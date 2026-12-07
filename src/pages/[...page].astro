@@ -1,0 +1,46 @@
+---
+/**
+ * 固定ページ。content/ の原稿1つが1ページになる（原稿の frontmatter の page が URL）。
+ * 原稿ごとに見た目を変えたいときは、そのページ専用の .astro を作る。ここでは自動で作らなくなる（スキル new-page）。
+ */
+import { render } from "astro:content";
+import Layout from "../layouts/Layout.astro";
+import Prose from "../components/Prose.astro";
+import { getPages, type Page } from "../lib/data";
+
+export async function getStaticPaths() {
+  // 専用の .astro があるページは、ここで作らない（例：src/pages/about.astro・src/pages/about/index.astro → /about/）
+  const dedicated = new Set(
+    Object.keys(import.meta.glob("./**/*.astro"))
+      .filter((file) => !file.includes("["))
+      .map((file) =>
+        file
+          .slice(2)
+          .replace(/\.astro$/, "")
+          .replace(/(^|\/)index$/, ""),
+      )
+      .map((route) => (route ? `/${route}/` : "/")),
+  );
+  const pages = (await getPages()).filter((entry) => !dedicated.has(entry.id));
+  return pages.map((entry) => ({
+    // "/" は undefined、"/about/" は "about" にする（[...page] の決まり）
+    params: { page: entry.id === "/" ? undefined : entry.id.slice(1, -1) },
+    props: { entry },
+  }));
+}
+
+interface Props {
+  entry: Page;
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const isHome = entry.id === "/";
+---
+
+<Layout title={isHome ? undefined : entry.data.title} description={entry.data.description}>
+  <Prose>
+    <h1>{entry.data.title}</h1>
+    <Content />
+  </Prose>
+</Layout>

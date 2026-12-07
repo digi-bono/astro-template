@@ -1,0 +1,34 @@
+# 依存パッケージの更新 PR を自動で作る。マージは main へのマージなので、ユーザーが判断する（CLAUDE.md §1）。
+# cooldown：公開から日が浅い版は待つ（壊れた版・乗っ取られた版を避けるため。pnpm の minimumReleaseAge と同じ考え方）
+
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Tokyo"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+    groups:
+      minor-and-patch:
+        update-types: ["minor", "patch"]

@@ -1,0 +1,81 @@
+/* サイト全体の土台の CSS。部品ごとの見た目は、各 .astro の <style> に書く */
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--color-text);
+  background: var(--color-bg);
+  font-family: var(--font-family-base);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+}
+
+a {
+  color: var(--color-link);
+}
+
+/* キーボードで操作している位置を、はっきり見せる */
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 「本文へ移動」のリンク。キーボードで選んだときだけ見せる */
+.skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-bg);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+main:focus {
+  outline: none;
+}
+
+.site-header,
+.site-footer {
+  padding: var(--space-4);
+  background: var(--color-bg-subtle);
+  border-block: 1px solid var(--color-border);
+}
+
+.site-header__name {
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-footer p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* 表の横スクロールの枠（src/lib/markdown/table-scroll.ts が包む） */
+.table-scroll {
+  overflow-x: auto;
+  margin-block: 0 var(--space-4);
+}
+
+.table-scroll table {
+  border-collapse: collapse;
+  min-width: 100%;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: var(--space-2);
+  border: 1px solid var(--color-border);
+  text-align: left;
+}

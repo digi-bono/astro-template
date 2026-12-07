@@ -1,0 +1,31 @@
+/*
+ * 見た目の変数（デザイントークン）。値の正本は docs/design.md 2〜4章。
+ * ここに無い色・大きさを、部品の CSS に直接書かない（docs/design.md 9章）。
+ * 下の値は仮の値。docs/process.md フェーズ2で、docs/design.md と一緒に決め直す。
+ * 文字の色は、背景に対してコントラスト比 4.5:1 以上にする（WCAG 2.1 AA）。
+ */
+:root {
+  /* 色 */
+  --color-text: #1f2328; /* 白地で 15.8:1 */
+  --color-text-muted: #59636e; /* 白地で 6.1:1 */
+  --color-bg: #ffffff;
+  --color-bg-subtle: #f6f8fa;
+  --color-border: #d1d9e0;
+  --color-link: #0b5cad; /* 白地で 6.7:1 */
+  --color-focus: #0b5cad;
+
+  /* 文字 */
+  --font-family-base: system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+  --font-size-base: 1rem;
+  --font-size-h1: 1.75rem;
+  --font-size-h2: 1.375rem;
+  --line-height-base: 1.8;
+
+  /* 形と余白 */
+  --space-2: 0.5rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius: 0.5rem;
+  --prose-width: 46rem;
+}

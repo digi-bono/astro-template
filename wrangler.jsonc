@@ -1,0 +1,17 @@
+// Cloudflare Workers の設定。デプロイは Workers Builds（Cloudflare の GitHub 連携）が行う。
+// - main への push：本番にデプロイ
+// - ほかのブランチへの push：何もしない。プレビュー URL は使わない（CLAUDE.md §5-2）
+// main（入口）と assets（静的ファイル）は @astrojs/cloudflare がビルド時に足す。
+// シークレットはここに書かない。ダッシュボードか `wrangler secret put` でユーザーが設定する。
+// ローカルの値は .dev.vars に書く（見本は .dev.vars.example）。
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "astro-template",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+  },
+  // 公開してよい設定値。シークレットではない
+  "vars": {},
+}
