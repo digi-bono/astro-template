@@ -4,3 +4,7 @@
 allowBuilds:
   esbuild: true
   workerd: true
+
+# 公開から3日（4320分）たっていない版は入れない（壊れた版・乗っ取られた版を避けるため）
+# dependabot の cooldown（.github/dependabot.yml）と同じ考え方
+minimumReleaseAge: 4320
